@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zarnigor uchun 💕</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a0a2e 0%, #2d1b4e 50%, #1a0a2e 100%);
+    font-family: 'Georgia', serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+  }
+  .hearts {
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .heart {
+    position: absolute;
+    animation: float linear infinite;
+    opacity: 0.15;
+    font-size: 20px;
+  }
+  @keyframes float {
+    0% { transform: translateY(100vh) rotate(0deg); opacity: 0.2; }
+    100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+  }
+  .container {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 2rem 1rem;
+    max-width: 480px;
+    width: 100%;
+    margin: auto;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .greeting-text {
+    color: #fff;
+    font-size: 2.2rem;
+    margin-bottom: 0.5rem;
+    text-shadow: 0 0 30px #ff69b4;
+  }
+  .sub-text {
+    color: #ffb6d9;
+    font-size: 1rem;
+    margin-bottom: 2rem;
+  }
+  .big-heart {
+    font-size: 5rem;
+    animation: pulse 1.5s ease-in-out infinite;
+    display: block;
+    margin-bottom: 1.5rem;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+  }
+  .btn-start {
+    background: linear-gradient(135deg, #ff69b4, #c850c0);
+    color: white;
+    border: none;
+    padding: 14px 40px;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px rgba(255,105,180,0.4);
+  }
+  .btn-start:hover { transform: scale(1.05); box-shadow: 0 6px 30px rgba(255,105,180,0.6); }
+  .question-title {
+    color: #ffb6d9;
+    font-size: 1.1rem;
+    margin-bottom: 1.5rem;
+    line-height: 1.6;
+  }
+  .choice-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+  .choice-btn {
+    background: rgba(255,255,255,0.08);
+    border: 1.5px solid rgba(255,105,180,0.4);
+    border-radius: 16px;
+    padding: 1.5rem 1rem;
+    color: white;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.25s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .choice-btn:hover {
+    background: rgba(255,105,180,0.2);
+    border-color: #ff69b4;
+    transform: translateY(-3px);
+  }
+  .choice-icon { font-size: 2rem; }
+  .choice-label { font-size: 0.9rem; color: #ffb6d9; }
+  .result-card {
+    background: rgba(255,255,255,0.08);
+    border: 1.5px solid rgba(255,105,180,0.5);
+    border-radius: 20px;
+    padding: 2rem;
+    color: white;
+    margin-top: 1rem;
+  }
+  .result-icon { font-size: 4rem; margin-bottom: 1rem; display: block; }
+  .result-title { font-size: 1.5rem; color: #ff69b4; margin-bottom: 0.5rem; }
+  .result-desc { color: #ffb6d9; font-size: 1rem; line-height: 1.6; }
+  .result-price {
+    display: inline-block;
+    margin-top: 1rem;
+    background: linear-gradient(135deg, #ff69b4, #c850c0);
+    padding: 8px 24px;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    font-weight: bold;
+  }
+  .back-btn {
+    margin-top: 1.5rem;
+    background: transparent;
+    border: 1px solid rgba(255,255,255,0.3);
+    color: #ffb6d9;
+    padding: 10px 28px;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .back-btn:hover { border-color: #ff69b4; color: white; }
+  .step-indicator {
+    color: rgba(255,255,255,0.4);
+    font-size: 0.8rem;
+    margin-bottom: 1.5rem;
+  }
+  .screen { display: none; animation: fadeIn 0.8s ease; }
+  .screen.active { display: block; }
+</style>
+</head>
+<body>
+<div class="hearts" id="hearts"></div>
+
+<div class="container">
+
+  <!-- Screen 1: Hello -->
+  <div id="screen-hello" class="screen active">
+    <span class="big-heart">💖</span>
+    <h1 class="greeting-text">Salom, Zarnigor!</h1>
+    <p class="sub-text">Siz uchun kichik bir sovg'a bor 🎁</p>
+    <button class="btn-start" onclick="showChoice()">Ochish ✨</button>
+  </div>
+
+  <!-- Screen 2: Choice -->
+  <div id="screen-choice" class="screen">
+    <p class="step-indicator">Sovg'angizni tanlang</p>
+    <p class="question-title">Qanday sovg'a olishni xohlaysiz?</p>
+    <div class="choice-grid">
+      <button class="choice-btn" onclick="showModdiy()">
+        <span class="choice-icon">💰</span>
+        <span>Moddiy</span>
+        <span class="choice-label">Pul sovg'a</span>
+      </button>
+      <button class="choice-btn" onclick="showNomoddiy()">
+        <span class="choice-icon">🎀</span>
+        <span>Nomoddiy</span>
+        <span class="choice-label">Yurak sovg'a</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Screen 3a: Moddiy -->
+  <div id="screen-moddiy" class="screen">
+    <div class="result-card">
+      <span class="result-icon">💵</span>
+      <h2 class="result-title">Moddiy sovg'a</h2>
+      <p class="result-desc">Sizga ajratilgan sovg'a:</p>
+      <span class="result-price">200 000 so'm 🎉</span>
+    </div>
+    <button class="back-btn" onclick="showChoice()">← Qaytish</button>
+  </div>
+
+  <!-- Screen 3b: Nomoddiy -->
+  <div id="screen-nomoddiy" class="screen">
+    <p class="step-indicator">Nomoddiy sovg'a tanlang</p>
+    <p class="question-title">Qaysi sovg'ani xohlaysiz?</p>
+    <div style="display: flex; flex-direction: column; gap: 0.8rem;">
+      <button class="choice-btn" style="flex-direction: row; justify-content: flex-start; gap: 1rem;" onclick="showResult('gul')">
+        <span class="choice-icon">🌹</span>
+        <div style="text-align:left;">
+          <div>Gul</div>
+          <div class="choice-label">Chiroyli gullar dastasi</div>
+        </div>
+      </button>
+      <button class="choice-btn" style="flex-direction: row; justify-content: flex-start; gap: 1rem;" onclick="showResult('shokolad')">
+        <span class="choice-icon">🍫</span>
+        <div style="text-align:left;">
+          <div>Shokolad</div>
+          <div class="choice-label">Shirin sovg'a</div>
+        </div>
+      </button>
+      <button class="choice-btn" style="flex-direction: row; justify-content: flex-start; gap: 1rem;" onclick="showResult('kitob')">
+        <span class="choice-icon">📚</span>
+        <div style="text-align:left;">
+          <div>Kitob</div>
+          <div class="choice-label">Bilim va ilhom</div>
+        </div>
+      </button>
+    </div>
+    <button class="back-btn" onclick="showChoice()">← Qaytish</button>
+  </div>
+
+  <!-- Screen 4: Final result -->
+  <div id="screen-result" class="screen">
+    <div class="result-card">
+      <span class="result-icon" id="result-icon"></span>
+      <h2 class="result-title" id="result-title"></h2>
+      <p class="result-desc" id="result-desc"></p>
+    </div>
+    <button class="back-btn" onclick="showNomoddiy()">← Qaytish</button>
+  </div>
+
+</div>
+
+<script>
+const heartsContainer = document.getElementById('hearts');
+for (let i = 0; i < 18; i++) {
+  const h = document.createElement('div');
+  h.className = 'heart';
+  h.textContent = ['💕','💖','✨','🌸'][Math.floor(Math.random()*4)];
+  h.style.left = Math.random()*100 + 'vw';
+  h.style.animationDuration = (6 + Math.random()*8) + 's';
+  h.style.animationDelay = (Math.random()*8) + 's';
+  h.style.fontSize = (14 + Math.random()*14) + 'px';
+  heartsContainer.appendChild(h);
+}
+
+function hideAll() {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+}
+function showChoice() {
+  hideAll();
+  document.getElementById('screen-choice').classList.add('active');
+}
+function showModdiy() {
+  hideAll();
+  document.getElementById('screen-moddiy').classList.add('active');
+}
+function showNomoddiy() {
+  hideAll();
+  document.getElementById('screen-nomoddiy').classList.add('active');
+}
+function showResult(type) {
+  const data = {
+    gul: { icon: '🌹', title: 'Gul', desc: 'Siz uchun eng chiroyli gullar dastasi tayyorlanadi! Har bir gul sizning tabassumingiz uchun 💐' },
+    shokolad: { icon: '🍫', title: 'Shokolad', desc: "Eng mazali va shirin shokolad sovg'asi! Chunki siz hayotimizning eng shirin qismsiz 🍬" },
+    kitob: { icon: '📚', title: 'Kitob', desc: "Siz tanlagan kitob sizga yangi dunyolar ochib bersin! Bilim — eng yaxshi sovg'a 🌟" }
+  };
+  const d = data[type];
+  document.getElementById('result-icon').textContent = d.icon;
+  document.getElementById('result-title').textContent = d.title;
+  document.getElementById('result-desc').textContent = d.desc;
+  hideAll();
+  document.getElementById('screen-result').classList.add('active');
+}
+</script>
+</body>
+</html>
